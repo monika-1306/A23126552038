@@ -13,6 +13,8 @@ const TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJNYXBDbGFpbXMiOnsiYXVkIjoi
 const headers = {
   Authorization: `Bearer ${TOKEN}`
 };
+
+// Knapsack Algorithm
 function knapsack(vehicles, maxHours) {
   const n = vehicles.length;
 
@@ -69,7 +71,6 @@ app.get("/", async (req, res) => {
 // Get Depots
 app.get("/depots", async (req, res) => {
   try {
-
     await Log(
       "backend",
       "info",
@@ -102,7 +103,6 @@ app.get("/depots", async (req, res) => {
 // Get Vehicles
 app.get("/vehicles", async (req, res) => {
   try {
-
     await Log(
       "backend",
       "info",
@@ -131,9 +131,18 @@ app.get("/vehicles", async (req, res) => {
     });
   }
 });
+
+// Generate Schedule
 app.get("/schedule/:depotId", async (req, res) => {
   try {
     const depotId = parseInt(req.params.depotId);
+
+    await Log(
+      "backend",
+      "info",
+      "route",
+      `Generating schedule for depot ${depotId}`
+    );
 
     const depotsResponse = await axios.get(
       "http://4.224.186.213/evaluation-service/depots",
@@ -150,6 +159,14 @@ app.get("/schedule/:depotId", async (req, res) => {
     );
 
     if (!depot) {
+
+      await Log(
+        "backend",
+        "error",
+        "service",
+        "Depot not found"
+      );
+
       return res.status(404).json({
         message: "Depot not found"
       });
@@ -160,6 +177,13 @@ app.get("/schedule/:depotId", async (req, res) => {
       depot.MechanicHours
     );
 
+    await Log(
+      "backend",
+      "info",
+      "service",
+      `Schedule generated for depot ${depotId}`
+    );
+
     res.json({
       depotId,
       mechanicHours: depot.MechanicHours,
@@ -168,12 +192,21 @@ app.get("/schedule/:depotId", async (req, res) => {
     });
 
   } catch (error) {
+
+    await Log(
+      "backend",
+      "error",
+      "service",
+      error.message
+    );
+
     res.status(500).json({
       error: error.message
     });
   }
 });
 
+// Server Start
 app.listen(3000, async () => {
 
   await Log(
