@@ -1,4 +1,3 @@
-javascript
 const notifications = [
   {
     id: 1,
