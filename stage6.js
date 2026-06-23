@@ -1,3 +1,4 @@
+javascript
 const notifications = [
   {
     id: 1,
@@ -16,6 +17,18 @@ const notifications = [
     type: "Event",
     message: "Hackathon",
     timestamp: "2026-06-20T09:00:00"
+  },
+  {
+    id: 4,
+    type: "Placement",
+    message: "Infosys Recruitment",
+    timestamp: "2026-06-23T09:00:00"
+  },
+  {
+    id: 5,
+    type: "Event",
+    message: "AI Workshop",
+    timestamp: "2026-06-21T11:00:00"
   }
 ];
 
@@ -25,18 +38,29 @@ const weights = {
   Event: 1
 };
 
-function getPriority(notification) {
-  const ageHours =
-    (Date.now() - new Date(notification.timestamp)) /
+function calculatePriority(notification) {
+  const typeWeight = weights[notification.type] || 0;
+
+  const ageInHours =
+    (Date.now() - new Date(notification.timestamp).getTime()) /
     (1000 * 60 * 60);
 
-  return weights[notification.type] * 100 - ageHours;
+  const recencyScore = Math.max(0, 100 - ageInHours);
+
+  return typeWeight * 100 + recencyScore;
 }
 
-function getTopNotifications(data, n = 10) {
-  return data
-    .sort((a, b) => getPriority(b) - getPriority(a))
+function getTopNotifications(notifications, n = 10) {
+  return notifications
+    .map(notification => ({
+      ...notification,
+      priority: calculatePriority(notification)
+    }))
+    .sort((a, b) => b.priority - a.priority)
     .slice(0, n);
 }
 
-console.log(getTopNotifications(notifications));
+const topNotifications = getTopNotifications(notifications, 10);
+
+console.log("Top Priority Notifications:");
+console.log(topNotifications);
